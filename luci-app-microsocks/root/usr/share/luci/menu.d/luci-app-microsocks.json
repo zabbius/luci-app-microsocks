@@ -1,0 +1,14 @@
+{
+	"admin/services/microsocks-app": {
+		"title": "MicroSocks",
+		"order": 60,
+		"action": {
+			"type": "view",
+			"path": "microsocks-app/main"
+		},
+		"depends": {
+			"acl": [ "luci-app-microsocks" ],
+			"uci": { "microsocks-app": true }
+		}
+	}
+}

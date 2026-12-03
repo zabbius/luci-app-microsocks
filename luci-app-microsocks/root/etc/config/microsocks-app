@@ -1,0 +1,40 @@
+# microsocks SOCKS5 proxy instances.
+# Every named 'instance' section below becomes its own procd-supervised
+# /usr/bin/microsocks process on apply/boot (one listener per instance,
+# running as user/group microsocks). This file is the single source of
+# truth: there are no generated configs. This app never touches the
+# upstream package's /etc/config/microsocks or /etc/init.d/microsocks.
+#
+# All options are optional: unset or empty means the corresponding flag is
+# omitted and the microsocks binary default applies (listener 0.0.0.0:1080,
+# no authentication). An enabled instance without user+password is an open
+# proxy on every interface the firewall passes.
+#
+# Options:
+#   enabled   - '1' starts this instance, '0' (default) skips it; there is
+#               no master switch, selection is strictly per instance.
+#   listenip  - address the SOCKS5 listener binds (IPv4/IPv6).
+#   port      - TCP port of the listener (1-65535).
+#   bindaddr  - address outgoing connections are bound to (IPv4/IPv6);
+#               unset = routing decides the source address.
+#   user      - SOCKS5 username; effective only together with 'password'.
+#   password  - SOCKS5 password; effective only together with 'user'.
+#   auth_once - clients that authenticated once are remembered per IP and
+#               may then connect without auth; requires user+password.
+#   quiet     - '1' disables the daemon's logging.
+#   timeout   - idle-connection reap time in seconds; 0/unset = block
+#               until socket activity; needs a microsocks binary built
+#               with -t support (absent from packaged v1.0.5).
+#   whitelist - list of exact IPs (not subnets) allowed to use the proxy
+#               WITHOUT user/pass authentication.
+#
+# Section names must match [A-Za-z0-9_]+: each name is the identity of the
+# whole stack (UCI section, procd instance, ubus service list, logread).
+
+config instance 'example'
+	option enabled '0'
+	option port '1080'
+	option listenip '0.0.0.0'
+	# bindaddr, user, password, auth_once, quiet, timeout, whitelist:
+	# unset/empty = flag omitted -> microsocks binary defaults
+	list whitelist

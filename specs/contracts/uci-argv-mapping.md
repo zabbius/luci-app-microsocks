@@ -79,7 +79,7 @@ Command line assembled by the init script:
 
 - **Direction and shape**: UCI strings and lists in, argv token array out, once per (re)start. Each option value crosses verbatim as one argv element (procd passes `procd_append_param command` arguments as individual `argv` entries, so spaces inside `user`/`password` stay inside their token).
 - **List collapsing**: the `whitelist` UCI list is the only multi-value option — the init script joins its entries with commas into a single `-w` token in stored order. The binary treats the result as a set of exact IPs.
-- **Boolean encoding**: UCI stores `'0'`/`'1'`; the init script compares numerically (`config_get_bool`), so `'true'`/`'on'` in hand-edited UCI count as *not enabled* and omit the flag — matching the upstream init's tolerance-free behavior.
+- **Boolean encoding**: UCI stores `'0'`/`'1'`; the init script reads booleans with `config_get_bool`, whose platform semantics (lib/functions.sh `get_bool`) also accept the word spellings: `1|on|true|yes|enabled` count as enabled, `0|off|false|no|disabled` count as disabled, and any other value falls back to the option's default (`0`, flag omitted). The upstream init uses the same helper, so both services behave identically; the view stores only `'0'`/`'1'` ([uci-schema.md](uci-schema.md)).
 - **Credential visibility**: `user`/`password` cross the boundary as plain argv, where the binary scrubs them from its own argv copy after reading (its `zero_arg`); they remain readable in `/etc/config/microsocks-app` (root-only) and in the init script's shell variables for the lifetime of `start`.
 
 ## Error Propagation

@@ -109,6 +109,7 @@ Script constants:
 | -------- | ----- | ------ |
 | `CONF` | `"microsocks-app"` | UCI config name, reload trigger config, service identity (distinct from upstream `microsocks`, [ADR-001](../decisions/001-coexist-with-upstream-package.md)) |
 | `START` | `95` | late boot slot (networking first), identical to the upstream init |
+| `STOP` | `10` | early stop slot at shutdown, so proxies close before filesystem unmount (house convention; the upstream init leaves the default) |
 | instance name | UCI section name | `[A-Za-z0-9_]+` (view-enforced `uciname`); the string shown by `ubus service list` and `logread` ([ADR-002](../decisions/002-named-procd-instance-per-section.md)) |
 
 Options read per enabled section (read-side view of the mapping contract — flag semantics and emission conditions are authoritative in [contracts/uci-argv-mapping.md](../contracts/uci-argv-mapping.md)):

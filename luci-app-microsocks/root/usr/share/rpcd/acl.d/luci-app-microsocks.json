@@ -1,0 +1,11 @@
+{
+	"luci-app-microsocks": {
+		"description": "Access to microsocks proxy instances",
+		"read": {
+			"uci": [ "microsocks-app" ]
+		},
+		"write": {
+			"uci": [ "microsocks-app" ]
+		}
+	}
+}
