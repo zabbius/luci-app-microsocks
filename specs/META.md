@@ -26,7 +26,8 @@ specs/
 ├── architecture/                            system-level concerns
 │   ├── overview.md                          components and process topology
 │   ├── data-flow.md                         apply/restart pipeline, per-instance lifecycle
-│   └── security-model.md                    privileges, ACL, credentials, network exposure
+│   ├── security-model.md                    privileges, ACL, credentials, network exposure
+│   └── ci-release.md                        release CI: tag → SDK build → apk artifact
 │
 ├── domains/                                 conceptual functional areas (single-file)
 │   ├── instance-lifecycle.md                init.d: procd wrapper spawning N instances
@@ -41,7 +42,8 @@ specs/
     ├── 001-coexist-with-upstream-package.md
     ├── 002-named-procd-instance-per-section.md
     ├── 003-per-instance-enabled-no-master-switch.md
-    └── 004-superset-option-surface.md
+    ├── 004-superset-option-surface.md
+    └── 005-release-ci-sdk-container.md
 ```
 
 The layout above exists in full: [INDEX.md](INDEX.md), `architecture/`, `domains/`, `contracts/` and `decisions/` are all in place. Every addition or removal updates this tree, [INDEX.md](INDEX.md), and converts backticked path mentions into live links. The agent entry point is `AGENTS.md` at the repository root; it points to [INDEX.md](INDEX.md) (navigation) and this file (formats and rules). There is intentionally no `WORKFLOW.md` — `AGENTS.md` is the documented spec-system entry point.

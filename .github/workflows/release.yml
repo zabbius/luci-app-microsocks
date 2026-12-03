@@ -1,0 +1,97 @@
+# Release pipeline: build the OpenWrt apk on a vX.Y.Z tag and publish it.
+#
+# 1. The tag must match PKG_VERSION in luci-app-microsocks/Makefile (v0.0.1 == 0.0.1).
+#    The match is exact: pre-release suffixes (v0.0.1-rc1, v0.1.0-beta) fail
+#    the guard — a tagged version is a release.
+# 2. The package is built inside the official OpenWrt 25.12 release SDK
+#    container (openwrt/gh-action-sdk). The package is arch=all (derived by
+#    luci.mk from the absence of src/Makefile), so a single x86_64 SDK run
+#    covers every target.
+# 3. Only the feed's own apk is published (bin/packages/*/microsockssub/):
+#    apks of rebuilt dependency packages (base/packages feeds, including the
+#    microsocks binary package this app depends on) never reach the run
+#    artifact or the release.
+# 4. The shell test harness (tests/run.sh) runs in the test job on the runner
+#    defaults — it needs nothing but bash and coreutils (no OpenWrt build, no
+#    qemu, no root, no ucode); the release job needs it to pass.
+#
+# Documented behavior: specs/architecture/ci-release.md
+# Decision record: specs/decisions/005-release-ci-sdk-container.md
+
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Run shell test harness
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Run test harness
+        run: tests/run.sh
+
+  release:
+    name: Build apk and publish
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Check tag matches PKG_VERSION
+        run: |
+          pkg_ver="$(sed -n 's/^PKG_VERSION:=//p' luci-app-microsocks/Makefile)"
+          tag_ver="${GITHUB_REF_NAME#v}"
+          safe_tag="$(printf '%s' "$GITHUB_REF_NAME" | tr -d '%\r\n')"
+          if [ -z "$pkg_ver" ]; then
+            echo "::error::PKG_VERSION not found in luci-app-microsocks/Makefile"
+            exit 1
+          fi
+          if [ "$tag_ver" != "$pkg_ver" ]; then
+            echo "::error::Tag '$safe_tag' does not match PKG_VERSION '$pkg_ver' (luci-app-microsocks/Makefile). Fix the tag or bump PKG_VERSION."
+            exit 1
+          fi
+          echo "Version check OK: $safe_tag == PKG_VERSION $pkg_ver"
+
+      - name: Build package (OpenWrt 25.12 SDK)
+        uses: openwrt/gh-action-sdk@v11
+        env:
+          ARCH: x86_64-openwrt-25.12
+          CONTAINER: openwrt/sdk
+          PACKAGES: luci-app-microsocks
+          FEEDNAME: microsockssub
+          V: s
+
+      - name: Upload apk artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: luci-app-microsocks-apk
+          path: bin/packages/*/microsockssub/*.apk
+          if-no-files-found: error
+          overwrite: true
+
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: build-logs
+          path: logs/
+          if-no-files-found: ignore
+          overwrite: true
+
+      - name: Create release with apk
+        uses: softprops/action-gh-release@v3.0.5
+        with:
+          files: bin/packages/*/microsockssub/*.apk
+          generate_release_notes: true

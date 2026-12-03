@@ -15,6 +15,7 @@ Navigation for the specification system of `luci-app-microsocks`. Formats and up
 | Debug a port conflict or duplicate endpoint | [domains/instance-lifecycle.md](domains/instance-lifecycle.md) | [domains/luci-admin-ui.md](domains/luci-admin-ui.md), [decisions/001-coexist-with-upstream-package.md](decisions/001-coexist-with-upstream-package.md) |
 | Understand upstream-package coexistence or naming | [decisions/001-coexist-with-upstream-package.md](decisions/001-coexist-with-upstream-package.md) | [architecture/overview.md](architecture/overview.md) |
 | Security review of a change | [architecture/security-model.md](architecture/security-model.md) | affected contract |
+| Release a version / change the release CI | [architecture/ci-release.md](architecture/ci-release.md) | [decisions/005-release-ci-sdk-container.md](decisions/005-release-ci-sdk-container.md) |
 | Decide something that constrains future work | [decisions/_template.md](decisions/_template.md) | ADR bar in [META.md](META.md) |
 | Change spec formats or add a spec file | [META.md](META.md) | — |
 
@@ -60,7 +61,8 @@ specs/
 ├── architecture/
 │   ├── overview.md                               components, process topology, contracts map
 │   ├── data-flow.md                              apply/restart pipeline, per-instance lifecycle
-│   └── security-model.md                         privileges, ACL, credentials, network exposure
+│   ├── security-model.md                         privileges, ACL, credentials, network exposure
+│   └── ci-release.md                             tag → SDK-container build → apk artifact/release
 ├── domains/
 │   ├── instance-lifecycle.md                     init.d: procd wrapper spawning N instances
 │   └── luci-admin-ui.md                          LuCI view (main.js), menu.d, acl.d
@@ -72,7 +74,8 @@ specs/
     ├── 001-coexist-with-upstream-package.md      coexistence contract with the feed package
     ├── 002-named-procd-instance-per-section.md   1:1 UCI section → named procd instance
     ├── 003-per-instance-enabled-no-master-switch.md   per-instance enable; rc.d owns autostart
-    └── 004-superset-option-surface.md            timeout + whitelist beyond the upstream set
+    ├── 004-superset-option-surface.md            timeout + whitelist beyond the upstream set
+    └── 005-release-ci-sdk-container.md           release CI: SDK-container build on tag
 ```
 
 Entry point for agents: `AGENTS.md` at the repository root points here.
